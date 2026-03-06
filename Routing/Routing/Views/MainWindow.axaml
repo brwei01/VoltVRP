@@ -1,0 +1,160 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Routing.ViewModels"
+        xmlns:views="using:Routing.Views"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+        x:Class="Routing.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Road Network Routing - VoltVRP"
+        MinWidth="600" MinHeight="400"
+        Width="1200" Height="800">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <!-- Grid 布局：两行 -->
+    <Grid RowDefinitions="Auto,*">
+        
+        <!-- 第 0 行：工具栏区域（WrapPanel 自动换行） -->
+        <Border Grid.Row="0" Background="#F5F5F5" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1" Padding="4">
+            <WrapPanel Orientation="Horizontal">
+                    
+                    <!-- 数据加载组 -->
+                    <Border Background="#FFFFFF" CornerRadius="4" Padding="8" Margin="4" BorderBrush="#E0E0E0" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="📂 Data" FontWeight="Bold" VerticalAlignment="Center" Foreground="#666"/>
+                            <Button Content="Load ITN" Command="{Binding LoadDataCommand}" ToolTip.Tip="加载道路网络数据"/>
+                            <Button Content="Load Wards" 
+                                    Command="{Binding RoadNetworkViewModel.LoadWardsCommand}" 
+                                    Background="#2196F3" Foreground="White"
+                                    ToolTip.Tip="加载行政区划数据"/>
+                            <Button Content="Load POI" 
+                                    Command="{Binding RoadNetworkViewModel.LoadBinsCommand}"
+                                    ToolTip.Tip="加载垃圾桶点位数据"/>
+                            <Button Content="Load Map" 
+                                    Command="{Binding RoadNetworkViewModel.LoadBackgroundMapCommand}"
+                                    Background="#795548" Foreground="White"
+                                    ToolTip.Tip="加载底图 (TIF)"/>
+                            <Button Content="Load DEM" 
+                                    Command="{Binding RoadNetworkViewModel.LoadElevationCommand}"
+                                    Background="#607D8B" Foreground="White"
+                                    ToolTip.Tip="加载高程数据 (ASC)"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- Ward 筛选组 -->
+                    <Border Background="#FFFFFF" CornerRadius="4" Padding="8" Margin="4" BorderBrush="#E0E0E0" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="🗺️ Filter" FontWeight="Bold" VerticalAlignment="Center" Foreground="#666"/>
+                            <ComboBox Width="150"
+                                      ItemsSource="{Binding RoadNetworkViewModel.WardNames}"
+                                      SelectedItem="{Binding RoadNetworkViewModel.SelectedWardName}"
+                                      PlaceholderText="All Wards"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- 求解器组 -->
+                    <Border Background="#FFFFFF" CornerRadius="4" Padding="8" Margin="4" BorderBrush="#E0E0E0" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="🧮 Solver" FontWeight="Bold" VerticalAlignment="Center" Foreground="#666"/>
+                            <Button Content="TSP" 
+                                    Command="{Binding RoadNetworkViewModel.SolveTspCommand}" 
+                                    IsEnabled="{Binding !RoadNetworkViewModel.IsSolvingTsp}"
+                                    Background="#4CAF50" Foreground="White"
+                                    ToolTip.Tip="单车辆 TSP (OR-Tools 快速求解)"/>
+                            <Button Content="TSP (MILP)" 
+                                    Command="{Binding RoadNetworkViewModel.SolveTspMilpCommand}" 
+                                    IsEnabled="{Binding !RoadNetworkViewModel.IsSolvingTsp}"
+                                    Background="#9C27B0" Foreground="White"
+                                    ToolTip.Tip="单车辆 TSP (MILP 显式建模，支持电量约束)"/>
+                            <Button Content="VRP" 
+                                    Command="{Binding RoadNetworkViewModel.SolveVrpCommand}" 
+                                    IsEnabled="{Binding !RoadNetworkViewModel.IsSolvingTsp}"
+                                    Background="#FF5722" Foreground="White"
+                                    ToolTip.Tip="多车辆 VRP (支持容量约束)"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- VRP 参数配置组 -->
+                    <Border Background="#FFFFFF" CornerRadius="4" Padding="8" Margin="4" BorderBrush="#E0E0E0" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="🚛 VRP" FontWeight="Bold" VerticalAlignment="Center" Foreground="#666"/>
+                            <TextBlock Text="Vehicles:" VerticalAlignment="Center" FontSize="12"/>
+                            <NumericUpDown Value="{Binding RoadNetworkViewModel.NumVehicles}" 
+                                           Minimum="1" Maximum="20" 
+                                           MinWidth="100"
+                                           FormatString="0"
+                                           ShowButtonSpinner="True"
+                                           ToolTip.Tip="车辆数量"/>
+                            <TextBlock Text="Cap:" VerticalAlignment="Center" FontSize="12"/>
+                            <NumericUpDown Value="{Binding RoadNetworkViewModel.VehicleCapacity}" 
+                                           Minimum="1" Maximum="1000" 
+                                           MinWidth="110"
+                                           FormatString="0"
+                                           ShowButtonSpinner="True"
+                                           ToolTip.Tip="每辆车的容量"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- 视图控制组 -->
+                    <Border Background="#FFFFFF" CornerRadius="4" Padding="8" Margin="4" BorderBrush="#E0E0E0" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="🔍 View" FontWeight="Bold" VerticalAlignment="Center" Foreground="#666"/>
+                            <Button Content="+" Command="{Binding RoadNetworkViewModel.ZoomInCommand}" Width="30" ToolTip.Tip="放大"/>
+                            <Button Content="-" Command="{Binding RoadNetworkViewModel.ZoomOutCommand}" Width="30" ToolTip.Tip="缩小"/>
+                            <Button Content="Reset" Command="{Binding RoadNetworkViewModel.ResetViewCommand}" ToolTip.Tip="重置视图"/>
+                            <ToggleButton Content="🗺️" 
+                                          IsChecked="{Binding RoadNetworkViewModel.ShowBackgroundMap}"
+                                          ToolTip.Tip="显示/隐藏底图"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- 状态信息组 -->
+                    <Border Background="#FFFFFF" CornerRadius="4" Padding="8" Margin="4" BorderBrush="#E0E0E0" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Text="📊 Stats" FontWeight="Bold" VerticalAlignment="Center" Foreground="#666"/>
+                            <TextBlock Text="{Binding RoadNetworkViewModel.NodeCount, StringFormat='Nodes: {0}'}"
+                                       VerticalAlignment="Center" Foreground="#333"/>
+                            <TextBlock Text="{Binding RoadNetworkViewModel.EdgeCount, StringFormat='Edges: {0}'}"
+                                       VerticalAlignment="Center" Foreground="#333"/>
+                            <TextBlock Text="{Binding RoadNetworkViewModel.BinCount, StringFormat='Bins: {0}'}"
+                                       VerticalAlignment="Center" Foreground="#333"/>
+                            <TextBlock Text="{Binding RoadNetworkViewModel.TspTotalDistance, StringFormat='Distance: {0:F0}m'}"
+                                       VerticalAlignment="Center" FontWeight="Bold" Foreground="#4CAF50"/>
+                            <TextBlock Text="{Binding RoadNetworkViewModel.VrpRouteCount, StringFormat='Vehicles: {0}'}"
+                                       VerticalAlignment="Center" FontWeight="Bold" Foreground="#FF5722"
+                                       IsVisible="{Binding RoadNetworkViewModel.VrpRoutes, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                        </StackPanel>
+                    </Border>
+                    
+                </WrapPanel>
+        </Border>
+
+        <!-- 第 1 行：地图画布 -->
+        <Border Grid.Row="1" Background="White" BorderBrush="#CCCCCC" BorderThickness="1" ClipToBounds="True">
+            <views:RoadNetworkCanvas
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                RoadNetwork="{Binding RoadNetworkViewModel.RoadNetwork}"
+                WasteCollectionService="{Binding RoadNetworkViewModel.WasteCollectionService}"
+                FilteredBins="{Binding RoadNetworkViewModel.FilteredBins}"
+                TspBins="{Binding RoadNetworkViewModel.TspBins}"
+                TspRoute="{Binding RoadNetworkViewModel.TspRoute}"
+                TspPathCoordinates="{Binding RoadNetworkViewModel.TspPathCoordinates}"
+                VrpRoutes="{Binding RoadNetworkViewModel.VrpRoutes}"
+                VrpPathCoordinates="{Binding RoadNetworkViewModel.VrpPathCoordinates}"
+                Wards="{Binding RoadNetworkViewModel.Wards}"
+                SelectedWard="{Binding RoadNetworkViewModel.SelectedWard}"
+                BackgroundMapData="{Binding RoadNetworkViewModel.BackgroundMap}"
+                ShowBackgroundMap="{Binding RoadNetworkViewModel.ShowBackgroundMap}"
+                ZoomLevel="{Binding RoadNetworkViewModel.ZoomLevel}"
+                OffsetX="{Binding RoadNetworkViewModel.OffsetX}"
+                OffsetY="{Binding RoadNetworkViewModel.OffsetY}"/>
+        </Border>
+        
+    </Grid>
+
+</Window>

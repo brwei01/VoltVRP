@@ -1,0 +1,25 @@
+## .NET Build output
+**/bin/
+**/obj/
+
+## OS files
+.DS_Store
+**/**.DS_Store
+
+## IDE
+.idea/
+
+## Project-specific
+Routing/data/
+Routing/logs/
+Routing/优化方向.md
+
+## Large files
+*.pdf
+*.tif
+*.png
+
+## Python
+__pycache__/
+*.pyc
+
